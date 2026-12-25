@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghost Cluster</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.6' fill='%23C8BFA2' stroke='%232A2921' stroke-width='1.9'/%3E%3Cpath d='M12 5.2c-3.5 0-5.6 2.7-5.6 6v6.9l1.85-1.45 1.85 1.45 1.9-1.45 1.9 1.45 1.85-1.45 1.85 1.45v-6.9c0-3.3-2.1-6-5.6-6z' fill='%23efe8d2' stroke='%232A2921' stroke-width='1.3'/%3E%3Cpath d='M4.6 4.6l14.8 14.8' stroke='%232A2921' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="frame">
+
+<header class="head">
+  <div class="plate">
+    <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+    <div class="plate-main">GHOST CLUSTER<svg class="ghost" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 5.2c-3.5 0-5.6 2.7-5.6 6v6.9l1.85-1.45 1.85 1.45 1.9-1.45 1.9 1.45 1.85-1.45 1.85 1.45v-6.9c0-3.3-2.1-6-5.6-6z" fill="#efe8d2" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><ellipse cx="10" cy="10.6" rx="1" ry="1.35" fill="currentColor"/><ellipse cx="14" cy="10.6" rx="1" ry="1.35" fill="currentColor"/><path d="M4.6 4.6l14.8 14.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></div>
+    <div class="plate-sub">Slurm-on-AWS simulator</div>
+    <span class="led ok" id="masterLed" title="Run lamp: green while the clock runs, dark while paused"></span>
+  </div>
+  <div class="titleblock" aria-label="Title block">
+    <div><span>SHEET</span><b><span id="sheetNo">01</span> OF 06</b></div>
+    <div><span>PRESET</span><b><span id="presetNo">1</span> OF 5</b></div>
+    <div><span>REV.</span><b>B</b></div>
+    <div><span>DRAWN</span><b>2026-12-23</b></div>
+    <div><span>SOURCE</span><b><a href="https://charlesreid1.github.io/slurm-on-aws-part-1-faking-a-data-center.html" target="_blank" rel="noopener">P1</a> · <a href="https://charlesreid1.github.io/slurm-on-aws-part-3-controllers-and-workers.html" target="_blank" rel="noopener">P3</a> · <a href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener">P4</a> · <a href="https://charlesreid1.github.io/slurm-on-aws-part-5-partitions-instance-types-and-node-pools.html" target="_blank" rel="noopener">P5</a></b></div>
+    <div><span>CODE</span><b><a href="https://git.charlesreid1.com/charlesreid1/ghost-cluster" target="_blank" rel="noopener">GHOST-CLUSTER</a></b></div>
+  </div>
+</header>
+
+<p class="brief">The page runs the cluster from the five-part Slurm on AWS series. Bay 01 is the run itself: a preset, the clock, 192 node lights in the three partitions of Part 5, the fault counts, and one node's history. Bays 02 to 04 hold the settings, how EC2 behaves, how Slurm's power-saving timeouts and the reaper are set, and the workload, and each setting's panel shows what the setting predicts beside what the run measures. Bay 05 holds the readouts and bay 06 the controller scripts and their logs. <a href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener">sim.js</a> simulates slurmctld, the four controller scripts of Part 4 and EC2 as a discrete-event simulation, in which the clock jumps from one event to the next and every random draw comes from a generator seeded by a name; <a href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/predict.js" target="_blank" rel="noopener">predict.js</a> computes the predictions and <a href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/cluster.js" target="_blank" rel="noopener">cluster.js</a> holds the node pools and the presets.</p>
+
+<nav class="keys" role="tablist" aria-label="Bays">
+  <button class="key" role="tab" id="tab-cluster" aria-controls="bay-cluster"><i class="lamp"></i><span class="kn">1</span><span class="kl">Cluster</span></button>
+  <button class="key" role="tab" id="tab-ec2" aria-controls="bay-ec2"><i class="lamp"></i><span class="kn">2</span><span class="kl">EC2</span></button>
+  <button class="key" role="tab" id="tab-slurm" aria-controls="bay-slurm"><i class="lamp"></i><span class="kn">3</span><span class="kl">Slurm</span></button>
+  <button class="key" role="tab" id="tab-work" aria-controls="bay-work"><i class="lamp"></i><span class="kn">4</span><span class="kl">Workload</span></button>
+  <button class="key" role="tab" id="tab-readouts" aria-controls="bay-readouts"><i class="lamp"></i><span class="kn">5</span><span class="kl">Readouts</span></button>
+  <button class="key" role="tab" id="tab-scripts" aria-controls="bay-scripts"><i class="lamp"></i><span class="kn">6</span><span class="kl">Scripts and logs</span></button>
+</nav>
+
+<div class="kv k6" aria-label="Counters">
+  <div><div class="k">Clock</div><div class="v" id="cClock">2024-11-04 00:00</div></div>
+  <div><div class="k">Elapsed</div><div class="v" id="cElapsed">0 d 00:00</div></div>
+  <div><div class="k">Speed</div><div class="v" id="cSpeed">60×</div></div>
+  <div><div class="k">Events</div><div class="v" id="cEvents">0</div></div>
+  <div><div class="k">Frame rate</div><div class="v" id="cFps">60 fps</div></div>
+  <div><div class="k">Seed</div><div class="v" id="cSeed">–</div></div>
+</div>
+
+<!-- ============ BAY 01 CLUSTER ============ -->
+<section class="bay" id="bay-cluster" role="tabpanel" aria-labelledby="tab-cluster">
+  <div class="bay-head"><span class="bay-no">BAY 01</span><h2 class="bay-title">Cluster</h2><span class="bay-sub">The run: preset, clock, node lights, fault counts and one node's history</span></div>
+  <div class="bay-body">
+    <div class="notes">
+      <article class="pr">
+        <h3 id="presetH">Calm day</h3>
+        <div class="stackn" id="presetNotes">
+          <div data-p="calm">
+            <p>On average, twenty batch jobs, two highmem jobs and one ondemand job arrive each hour on a cluster that starts the day with every node powered down. A job that needs a powered-down node waits for the boot, about five minutes, and later jobs land on nodes that are still idle from earlier jobs.</p>
+            <p>One boot in a hundred hangs in the worker user data, and AWS takes back running spot instances at 0.02 per instance-hour, so a few nodes go DOWN during the day and the reaper hands each one back to Slurm within 20 minutes.</p>
+            <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-1-faking-a-data-center.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 1 · Power Saving, Timeouts</a><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-5-partitions-instance-types-and-node-pools.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 5 · Partitions and Node Pools</a></span>
+          </div>
+          <div data-p="crunch">
+            <p>Seven spot <code>run_instances</code> calls in ten fail with <code>InsufficientInstanceCapacity</code>, and slurm_scaling.py retries each failed call as on-demand. Jobs start close to on time, and bay 05 counts the on-demand fallback hours bought at full price.</p>
+            <p>Spot instances also disappear at 0.4 per instance-hour. slurmctld hears nothing from a lost worker for <code>SlurmdTimeout</code>, 300 seconds, then sets the node DOWN and requeues the node's jobs, which start over from the beginning. Bay 02 sets both rates.</p>
+            <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · The Scaling Script, The Reaper</a><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-5-partitions-instance-types-and-node-pools.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 5 · Spot and On-Demand Partitions</a></span>
+          </div>
+          <div data-p="slowboot">
+            <p>Boots average seven minutes and <code>ResumeTimeout</code> is 480 seconds, so about a fifth of the resumes miss the deadline. Bay 03 draws the boot times against the deadline.</p>
+            <p>A node that misses goes DOWN and its job is requeued onto another powered-down node. The late instance keeps booting, and in this simulation slurmctld keeps the node DOWN when the instance's <code>slurmd</code> registers, so the instance runs as a stranded instance until the reaper's next run.</p>
+            <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-1-faking-a-data-center.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 1 · Timeouts</a><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-3-controllers-and-workers.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 3 · Machine Image</a></span>
+          </div>
+          <div data-p="flaky">
+            <p>One boot in five stalls in one of the six worker user data steps of Part 3. EC2 reports the instance running, slurm_scaling.log shows the <code>started</code> line, and no log line marks the stall. The Node history panel shows the step where a picked node's boot stopped.</p>
+            <p>The node sits in Initializing until ResumeTimeout runs out, goes DOWN, and the hung instance runs on as a stranded instance until the reaper hands the node back and slurm_suspend.sh terminates the instance.</p>
+            <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-3-controllers-and-workers.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 3 · Worker User Data</a><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · Resume and Suspend Scripts, The Reaper</a></span>
+          </div>
+          <div data-p="burst">
+            <p>About one job an hour arrives overnight, and at 07:00 a user submits 160 four-CPU batch jobs. slurmctld runs slurm_resume.sh once with the names of 88 powered-down nodes, and the script calls slurm_scaling.py for the names one after another. Half of the EC2 API attempts are throttled, so each call waits out boto3's backoffs.</p>
+            <p>ResumeTimeout counts from the resume request, so the names near the end of the hostlist spend part of their 15 minutes waiting for slurm_scaling.py to reach them, and some of the late boots miss the deadline. Bay 02 predicts the time per name.</p>
+            <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · Resume and Suspend Scripts, The Scaling Script</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · queueScript(), resumeSh(), api()</a></span>
+          </div>
+        </div>
+      </article>
+      <article class="pr">
+        <h3>Node lights</h3>
+        <p>The six lights are the controller's node states as <code>sinfo</code> shows them: Offline is powered down (<code>idle~</code>), Initializing is powering up (<code>#</code>), Terminating is powering down (<code>%</code>), Error is DOWN, and Running is allocated to a job. A light shows what slurmctld believes, so a node whose spot instance is gone stays green until <code>SlurmdTimeout</code> passes. The Node history panel shows EC2's side: the node's instances and the boot steps of the newest instance.</p>
+        <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-1-faking-a-data-center.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 1 · The Lifecycle of a Job</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · setState(), armNode()</a></span>
+      </article>
+      <article class="pr">
+        <h3>Fault counts</h3>
+        <p>The Fault counts panel counts the trouble in the cluster now and since 00:00. A resume timeout is a node that did not register within <code>ResumeTimeout</code>, which slurmctld sets DOWN. A node stops responding when AWS takes back the node's spot instance and <code>SlurmdTimeout</code> passes. A script failure is a <code>ClientError</code> in slurm_scaling.py, and a stranded instance is an instance that keeps running behind a DOWN or powered-down node until the reaper terminates the instance. The node lights show the same faults in place, as red lights and red rings.</p>
+      </article>
+      <article class="pr">
+        <h3>The panels</h3>
+        <p class="on"><span class="tag">ON THE PANEL</span>A preset button sets every setting in bays 02 to 04 and starts the run at 00:00 with the preset's seed, and a preset with one seed replays the same run every time. Reset starts over with the settings as they stand. Click a light, or press the arrow keys on a focused light, to follow one node in the Node history panel and in the logs of bay 06. The address holds the bay, the preset, the seed, the speed and every setting that differs from the preset.</p>
+      </article>
+    </div>
+    <div class="specs">
+      <div class="mod">
+        <div class="lab"><span>Run</span><span class="sub">preset, clock and seed</span></div>
+        <div class="presets" id="presets"></div>
+        <div class="clockrow" style="margin-top:14px">
+          <div class="seg" id="speedSeg" role="group" aria-label="Speed"></div>
+          <label class="field"><span>Seed</span><input id="seedIn" spellcheck="false" autocomplete="off"></label>
+          <button class="btn" id="resetBtn"><u>R</u>eset</button>
+        </div>
+        <div class="hint" style="margin-top:8px">Speed in simulated seconds per second. The run keeps going while another bay is open.</div>
+        <div class="hint" id="setNote" style="margin-top:4px">–</div>
+      </div>
+      <section class="mod" aria-labelledby="lightsT">
+        <div class="lab stack"><span id="lightsT">Node lights</span><span class="sub">192 nodes · 3 partitions · 5 node pools · the controller's view of each node</span></div>
+        <div class="parts" id="parts"></div>
+        <div class="swl"><span class="swl-t">Legend · Node lights</span>
+          <span><i class="l-off"></i>Offline: powered down</span>
+          <span><i class="l-init"></i>Initializing: resume to registration</span>
+          <span><i class="l-idle"></i>Idle</span>
+          <span><i class="l-run"></i>Running: allocated to a job</span>
+          <span><i class="l-err"></i>Error: DOWN</span>
+          <span><i class="l-term"></i>Terminating: suspend</span>
+          <span><i class="l-orphan"></i>Red ring: an instance still runs behind an offline node</span>
+        </div>
+      </section>
+      <section class="mod" aria-labelledby="fcT">
+        <div class="lab"><span id="fcT">Fault counts</span><span class="sub">top row now · bottom row since 00:00</span></div>
+        <div class="kv k4 fc">
+          <div><div class="k">Nodes DOWN</div><div class="v" id="fcDown">0</div></div>
+          <div><div class="k">Stranded instances</div><div class="v" id="fcStr">0</div></div>
+          <div><div class="k">Two instances, one node</div><div class="v" id="fcDbl">0</div></div>
+          <div><div class="k">Last reaper run</div><div class="v" id="fcRp">none yet</div></div>
+          <div><div class="k">Resume timeouts</div><div class="v" id="fcRto">0</div></div>
+          <div><div class="k">Not responding</div><div class="v" id="fcNr">0</div></div>
+          <div><div class="k">Script failures</div><div class="v" id="fcSf">0</div></div>
+          <div><div class="k">Jobs requeued</div><div class="v" id="fcRq">0</div></div>
+        </div>
+      </section>
+      <section class="mod" aria-labelledby="histT">
+        <div class="lab"><span id="histT">Node history</span><span class="sub" id="hName">click a light</span></div>
+        <div class="kv k3">
+          <div><div class="k">State</div><div class="v" id="hState">–</div></div>
+          <div><div class="k">Pool</div><div class="v" id="hPool">–</div></div>
+          <div><div class="k">Jobs · free CPUs</div><div class="v" id="hJobs">–</div></div>
+        </div>
+        <div class="steps" id="hSteps" aria-label="Boot steps of the newest instance"></div>
+        <div class="insts-wrap tbl-wrap"><table class="reg insts"><thead><tr><th>Instance</th><th>Market</th><th class="num">Started</th><th class="num">Ended</th><th>End</th></tr></thead><tbody id="hInsts"></tbody></table></div>
+        <div class="well flat hist" id="hLog"></div>
+        <div class="swl"><span class="swl-t">Legend · Boot steps</span><span><i style="background:var(--ink)"></i>Done</span><span><i style="background:#56B4E9"></i>In progress</span><span><i style="background:var(--red)"></i>Stalled</span><span><i style="background:#0c100f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)"></i>Not reached</span></div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BAY 02 EC2 ============ -->
+<section class="bay" id="bay-ec2" role="tabpanel" aria-labelledby="tab-ec2" hidden>
+  <div class="bay-head"><span class="bay-no">BAY 02</span><h2 class="bay-title">EC2</h2><span class="bay-sub">Boots, throttled API calls and spot instances: how EC2 behaves</span></div>
+  <div class="bay-body">
+    <div class="notes">
+      <article class="pr">
+        <h3>Boots</h3>
+        <p>A <code>run_instances</code> call starts a boot of eight steps: EC2 pending, the operating system, then the six worker user data steps of Part 3, the last of which starts <code>slurmd</code> and sends <code>scontrol update</code>. Each step's time is lognormal with σ = 0.4, and the step means add up to the Boot time setting.</p>
+        <p>A hung boot stalls in one of the six user data steps and never registers. EC2 still reports the instance running, and nothing reports the stall to slurmctld, so the node waits out ResumeTimeout.</p>
+        <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-3-controllers-and-workers.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 3 · Worker User Data</a><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · Resume and Suspend Scripts</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/cluster.js" target="_blank" rel="noopener"><span class="tag">JS</span>cluster.js · BOOT_STEPS</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · ec2Run(), bootStep()</a></span>
+      </article>
+      <article class="pr">
+        <h3>Throttled API calls</h3>
+        <p>Every EC2 call in slurm_scaling.py and slurm_reaper.py goes through boto3 with <code>max_attempts</code> 5 in standard retry mode. In the simulation an attempt takes 0.08 to 0.35 seconds and is throttled with chance p, the throttle rate. After throttled attempt k the call waits a random time up to min(20, 2<sup>k</sup>) seconds and tries again, and the fifth throttled attempt raises <code>ClientError</code>, so a call fails with chance p<sup>5</sup>.</p>
+        <p>slurm_resume.sh spends about 0.65 seconds starting Python on each name, then makes three calls: two <code>describe_instances</code> calls and <code>run_instances</code>. A hostlist of 88 names takes 88 times as long as one name.</p>
+        <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · The Scaling Script</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/predict.js" target="_blank" rel="noopener"><span class="tag">JS</span>predict.js · apiCall(), resumeNode()</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · api()</a></span>
+      </article>
+      <article class="pr">
+        <h3>Spot instances</h3>
+        <p>A spot <code>run_instances</code> call fails with <code>InsufficientInstanceCapacity</code> at the Spot capacity failures rate, and slurm_scaling.py retries the call as on-demand. AWS takes running spot instances back at rate r per instance-hour, so a spot instance lasts 1/r hours on average, and a job of h hours on spot is interrupted with chance 1 − e<sup>−rh</sup>. The cluster's scripts ignore the two-minute warning, and slurmctld notices a lost worker after <code>SlurmdTimeout</code>, 300 seconds.</p>
+        <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · The Scaling Script</a><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-5-partitions-instance-types-and-node-pools.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 5 · Spot and On-Demand Partitions</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/predict.js" target="_blank" rel="noopener"><span class="tag">JS</span>predict.js · spot()</a></span>
+      </article>
+      <article class="pr">
+        <h3>The panels</h3>
+        <p class="on"><span class="tag">ON THE PANEL</span>Each panel sets one part of EC2's behavior. Cyan values are predictions from the settings alone, and ink values are measured in the run of bay 01, with a pill that reports whether the two agree. A change takes effect in the running simulation at once, and Reset in bay 01 replays the run from 00:00 with the new settings.</p>
+      </article>
+    </div>
+    <div class="specs">
+      <section class="mod" aria-labelledby="bootT">
+        <div class="lab"><span id="bootT">Boot time</span><span class="sub">run_instances to a registered slurmd</span></div>
+        <div class="form" id="form-boot"></div>
+        <div class="readrow" style="margin-top:14px"><span class="big" id="btVal">–</span><span class="unit">s mean, measured</span><span class="pill" id="btPill">–</span></div>
+        <div class="theory">Predicted mean <span class="th" id="btMean">–</span>, 99th percentile <span class="th" id="btP99">–</span></div>
+        <div class="tbl-wrap" style="margin-top:12px"><table class="reg"><thead><tr><th>Boot step</th><th class="num">Mean</th><th>Share of the boot</th></tr></thead><tbody id="btSteps"></tbody></table></div>
+        <div class="kv k3" style="margin-top:12px">
+          <div><div class="k">Boots measured</div><div class="v" id="btN">–</div></div>
+          <div><div class="k">Stalled · measured</div><div class="v" id="btHung">–</div></div>
+          <div><div class="k">Stalled · predicted</div><div class="v th" id="btHungP">–</div></div>
+        </div>
+      </section>
+      <section class="mod" aria-labelledby="apiT">
+        <div class="lab"><span id="apiT">Throttled API calls</span><span class="sub">seconds per name in slurm_resume.sh · linear scale</span></div>
+        <div class="form" id="form-api"></div>
+        <div class="well flat" style="margin-top:12px"><canvas class="cv-mini" id="apiChart" aria-label="Predicted seconds per name against the throttle rate"></canvas></div>
+        <div class="reclist"><div><i style="background:var(--cyan)"></i><span><b>Cyan</b> <span class="s">· predicted seconds per name at each throttle rate</span></span></div><div><i style="background:var(--amber)"></i><span><b>Amber</b> <span class="s">· the throttle rate set</span></span></div><div><i style="background:var(--ink)"></i><span><b>Ink dot</b> <span class="s">· measured mean in this run, once five names have run</span></span></div></div>
+        <div class="kv k2" style="margin-top:12px">
+          <div><div class="k">One call fails · predicted</div><div class="v th" id="apFail">–</div></div>
+          <div><div class="k">One name fails · predicted</div><div class="v th" id="apNode">–</div></div>
+          <div><div class="k">Seconds per name · predicted</div><div class="v th" id="apSec">–</div></div>
+          <div><div class="k">Seconds per name · measured</div><div class="v" id="apSecM">–</div></div>
+          <div><div class="k">88 names · predicted</div><div class="v th" id="ap88">–</div></div>
+          <div><div class="k">Throttled attempts · measured</div><div class="v" id="apThr">–</div></div>
+        </div>
+      </section>
+      <section class="mod" aria-labelledby="spotT">
+        <div class="lab"><span id="spotT">Spot instances</span><span class="sub">capacity failures and reclaims</span></div>
+        <div class="form" id="form-spot"></div>
+        <div class="kv k2" style="margin-top:12px">
+          <div><div class="k">On-demand fallback · predicted</div><div class="v th" id="spFb">–</div></div>
+          <div><div class="k">On-demand fallback · measured</div><div class="v" id="spFbM">–</div></div>
+          <div><div class="k">Spot lifetime · predicted mean</div><div class="v th" id="spLife">–</div></div>
+          <div><div class="k">Spot reclaims · measured</div><div class="v" id="spRec">–</div></div>
+          <div><div class="k">25-min batch job hit · predicted</div><div class="v th" id="spBatch">–</div></div>
+          <div><div class="k">70-min highmem job hit · predicted</div><div class="v th" id="spHigh">–</div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BAY 03 SLURM ============ -->
+<section class="bay" id="bay-slurm" role="tabpanel" aria-labelledby="tab-slurm" hidden>
+  <div class="bay-head"><span class="bay-no">BAY 03</span><h2 class="bay-title">Slurm</h2><span class="bay-sub">Power-saving timeouts and the reaper: how Slurm is set</span></div>
+  <div class="bay-body">
+    <div class="notes">
+      <article class="pr">
+        <h3><span class="tn">ResumeTimeout</span></h3>
+        <p>slurmctld gives a resumed node <code>ResumeTimeout</code> seconds, counted from the resume request, to register. A node that misses the deadline goes DOWN and its jobs are requeued. Part 1 warns that "A <code>ResumeTimeout</code> that is too short turns every slow boot into a down node for the reaper to clean up."</p>
+        <p>The predicted share of resumes that end DOWN adds three parts: boots slower than the deadline less the script's lead for a hostlist of one name, hung boots, and failed scripts. In this simulation slurmctld keeps a node DOWN when the node's <code>slurmd</code> registers late.</p>
+        <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-1-faking-a-data-center.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 1 · Timeouts</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/predict.js" target="_blank" rel="noopener"><span class="tag">JS</span>predict.js · resumeMiss()</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · resumeTimedOut(), register()</a></span>
+      </article>
+      <article class="pr">
+        <h3><span class="tn">SuspendTime</span> and <span class="tn">SuspendTimeout</span></h3>
+        <p>A node with no jobs for <code>SuspendTime</code> seconds is suspended: slurmctld runs slurm_suspend.sh, which terminates the instance, and counts the node as powering down for <code>SuspendTimeout</code> seconds, then as powered down and free to resume. A shorter SuspendTime saves instance-hours between jobs, and a longer SuspendTime saves boots when jobs arrive in waves.</p>
+        <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-1-faking-a-data-center.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 1 · Timeouts</a><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-5-partitions-instance-types-and-node-pools.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 5 · Scheduling Settings</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · suspendNode(), poweredDown()</a></span>
+      </article>
+      <article class="pr">
+        <h3>The reaper</h3>
+        <p>cron runs slurm_reaper.py on a fixed schedule, <code>*/20</code> in Part 4. The reaper reads EC2 first and Slurm second, hands each DOWN node back to Slurm with <code>State=POWER_DOWN_FORCE</code>, and terminates instances behind powered-down nodes and instances whose Name tag matches no node. A node that goes DOWN at a random moment waits half an interval on average for the next run, and the instance behind the node runs stranded until then.</p>
+        <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · The Reaper</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · reaperPy()</a></span>
+      </article>
+      <article class="pr">
+        <h3>The panels</h3>
+        <p class="on"><span class="tag">ON THE PANEL</span>Each panel sets one part of slurm.conf or the reaper's cron line. The boot chart draws this run's boot times as gray bars over the predicted spread in cyan, with the deadline in amber and the boots that miss the deadline in the red zone. A change takes effect in the running simulation at once.</p>
+      </article>
+    </div>
+    <div class="specs">
+      <section class="mod" aria-labelledby="rtT">
+        <div class="lab"><span id="rtT"><span class="tn">ResumeTimeout</span> against boot time</span><span class="sub">share of boots per bin · linear scale</span></div>
+        <div class="form" id="form-rt"></div>
+        <div class="well flat" style="margin-top:12px;position:relative"><canvas class="cv-mini" id="bootChart" aria-label="Boot times against ResumeTimeout"></canvas></div>
+        <div class="swl"><span class="swl-t">Legend · Boot time</span><span><i style="background:#6f6d63"></i>Gray: boots measured in this run</span><span><i class="ln" style="border-top-color:var(--cyan)"></i>Cyan: predicted spread</span><span><i class="ln" style="border-top-color:var(--amber)"></i>Amber: ResumeTimeout</span><span><i style="background:rgba(255,82,64,.25)"></i>Red zone: boots that miss</span></div>
+        <div class="readrow" style="margin-top:14px"><span class="big" id="rtVal">–</span><span class="unit">% of resumes end DOWN, measured</span><span class="pill" id="rtPill">–</span></div>
+        <div class="theory">Predicted <span class="th" id="rtPred">–</span>: <span class="th" id="rtSlow">–</span> slow boots, <span class="th" id="rtHang">–</span> hung, <span class="th" id="rtFail">–</span> failed scripts</div>
+      </section>
+      <section class="mod" aria-labelledby="pdT">
+        <div class="lab"><span id="pdT">Power down</span><span class="sub">one node after its last job ends</span></div>
+        <div class="form" id="form-down"></div>
+        <div class="well flat" style="margin-top:12px;padding:8px 10px"><div id="pdLine"></div></div>
+        <div class="swl"><span class="swl-t">Legend · Power down</span><span><i class="l-idle"></i>Idle, instance running</span><span><i class="l-term"></i>Terminating: slurm_suspend.sh, then SuspendTimeout</span><span><i class="l-off"></i>Offline, free to resume</span></div>
+        <div class="kv k3" style="margin-top:12px">
+          <div><div class="k">Suspends · measured</div><div class="v" id="pdN">–</div></div>
+          <div><div class="k">Idle instance-hours</div><div class="v" id="pdIdle">–</div></div>
+          <div><div class="k">Idle share of hours</div><div class="v" id="pdShare">–</div></div>
+        </div>
+      </section>
+      <section class="mod" aria-labelledby="rpT">
+        <div class="lab"><span id="rpT">Reaper</span><span class="sub">cron schedule over the current hour</span></div>
+        <div class="form" id="form-reaper"></div>
+        <div class="well flat" style="margin-top:12px;padding:8px 10px"><div id="rpLine"></div></div>
+        <div class="readrow" style="margin-top:14px"><span class="big" id="rpVal">–</span><span class="unit">min DOWN before hand-back, measured mean</span><span class="pill" id="rpPill">–</span></div>
+        <div class="theory">Predicted mean <span class="th" id="rpPred">–</span>, at most <span class="th" id="rpMax">–</span></div>
+        <div class="kv k4" style="margin-top:12px">
+          <div><div class="k">Runs</div><div class="v" id="rpRuns">–</div></div>
+          <div><div class="k">Fixes</div><div class="v" id="rpFix">–</div></div>
+          <div><div class="k">Nodes handed back</div><div class="v" id="rpDowns">–</div></div>
+          <div><div class="k">Stranded hours</div><div class="v" id="rpStr">–</div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BAY 04 WORKLOAD ============ -->
+<section class="bay" id="bay-work" role="tabpanel" aria-labelledby="tab-work" hidden>
+  <div class="bay-head"><span class="bay-no">BAY 04</span><h2 class="bay-title">Workload</h2><span class="bay-sub">Job arrivals, job shapes and the load on each partition</span></div>
+  <div class="bay-body">
+    <div class="notes">
+      <article class="pr">
+        <h3>Arrivals</h3>
+        <p>Jobs arrive in each partition at random moments at the rate set, as a Poisson process, so the gaps between arrivals are exponential. The burst button submits 120 batch jobs at once, each with 4 CPUs on 1 node and a mean run time of 25 minutes.</p>
+        <span class="src"><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/cluster.js" target="_blank" rel="noopener"><span class="tag">JS</span>cluster.js · WORKLOADS</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · armArrival(), burst()</a></span>
+      </article>
+      <article class="pr">
+        <h3>Offered load</h3>
+        <p>A partition keeps on average λ·c·h CPUs busy, where λ is the arrival rate in jobs per hour, c the mean CPUs per job (CPUs per node times nodes) and h the mean run time in hours. The load is that count over the partition's CPUs. A load near or above 100 % leaves jobs waiting however fast the nodes boot.</p>
+        <span class="src"><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/predict.js" target="_blank" rel="noopener"><span class="tag">JS</span>predict.js · load()</a></span>
+      </article>
+      <article class="pr">
+        <h3>Scheduling</h3>
+        <p>Jobs start in submit order within each partition: a job that cannot get its nodes holds back the later jobs of the partition, and the simulation leaves out backfill. Within <code>batch</code>, a job takes the lowest-<code>Weight</code> nodes with enough free CPUs, preferring nodes already up over powered-down nodes. Jobs share a node's CPUs as under <code>select/cons_tres</code>; memory is not modeled.</p>
+        <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-5-partitions-instance-types-and-node-pools.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 5 · Several Sizes in One Partition, Scheduling Settings</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · schedule(), pickNodes()</a></span>
+      </article>
+      <article class="pr">
+        <h3>The panels</h3>
+        <p class="on"><span class="tag">ON THE PANEL</span>The sliders set the arrival rates in the running simulation, and the burst button submits jobs now. The load table puts each partition's predicted busy CPUs beside the CPUs in use at this moment of the run, and the job shape table lists the draws behind each job.</p>
+      </article>
+    </div>
+    <div class="specs">
+      <section class="mod" aria-labelledby="arT">
+        <div class="lab"><span id="arT">Arrival rates</span><span class="sub">jobs per hour</span></div>
+        <div class="form" id="form-work"></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="burstBtn">Submit <u>b</u>urst · 120 batch jobs</button><span class="hint">4 CPUs, 1 node, 25 minutes each</span></div>
+      </section>
+      <section class="mod" aria-labelledby="ldT">
+        <div class="lab"><span id="ldT">Offered load</span><span class="sub">CPUs per partition</span></div>
+        <div class="tbl-wrap"><table class="reg wrapth"><thead><tr><th>Partition</th><th class="num">Jobs per hour</th><th class="num">CPUs per job</th><th class="num">Hours per job</th><th class="num">Busy CPUs, predicted</th><th class="num">CPUs in use now</th><th class="num">CPUs in the partition</th><th class="num">Load</th></tr></thead><tbody id="ldRows"></tbody></table></div>
+      </section>
+      <section class="mod" aria-labelledby="jsT">
+        <div class="lab"><span id="jsT">Job shapes</span><span class="sub">the draws behind each job</span></div>
+        <div class="tbl-wrap"><table class="reg"><thead><tr><th>Jobs</th><th>CPUs per node</th><th>Nodes</th><th class="num">Mean run time</th></tr></thead><tbody id="jsRows"></tbody></table></div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BAY 05 READOUTS ============ -->
+<section class="bay" id="bay-readouts" role="tabpanel" aria-labelledby="tab-readouts" hidden>
+  <div class="bay-head"><span class="bay-no">BAY 05</span><h2 class="bay-title">Readouts</h2><span class="bay-sub">Throughput, node states over time and instance-hours</span></div>
+  <div class="bay-body">
+    <div class="notes">
+      <article class="pr">
+        <h3>Throughput</h3>
+        <p>At steady state the cluster finishes jobs as fast as jobs arrive, so the predicted throughput λ is the sum of the three arrival rates. The pill is green while the jobs finished in the last hour are within 2√λ + 1 of λ and red below that band; above the band the cluster is catching up on a backlog.</p>
+        <span class="src"><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · lastHour()</a></span>
+      </article>
+      <article class="pr">
+        <h3>Node states over time</h3>
+        <p>The chart stacks the count of nodes in each light state, sampled once a simulated minute, in the colors of the node lights. Offline nodes fill the space above the bands.</p>
+        <span class="src"><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · sample()</a></span>
+      </article>
+      <article class="pr">
+        <h3>Instance-hours</h3>
+        <p>An instance counts from the moment EC2 reports the instance running until the instance is terminated, in one of four categories: running jobs, booting until <code>slurmd</code> registers, idle or suspending, and stranded behind a DOWN or powered-down node. On-demand fallback counts the hours of spot nodes that run on on-demand instances.</p>
+        <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · The Scaling Script</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · advance(), category()</a></span>
+      </article>
+      <article class="pr">
+        <h3>The panels</h3>
+        <p class="on"><span class="tag">ON THE PANEL</span>Move the pointer over the chart to read the counts at one moment. The readouts follow the run of bay 01 from 00:00.</p>
+      </article>
+    </div>
+    <div class="specs">
+      <section class="mod" aria-labelledby="chT">
+        <div class="lab"><span id="chT">Node states over time</span><span class="sub">nodes · linear scale</span></div>
+        <div class="well flat" style="position:relative"><canvas class="cv-chart" id="chart" aria-label="Stacked counts of nodes in each light state over time"></canvas><div class="ctip" id="ctip" hidden></div></div>
+        <div class="swl"><span class="swl-t">Legend · Node states</span><span><i class="l-run"></i>Running</span><span><i class="l-idle"></i>Idle</span><span><i class="l-init"></i>Initializing</span><span><i class="l-term"></i>Terminating</span><span><i class="l-err"></i>Error</span><span><i class="l-off"></i>Offline: the space above</span></div>
+      </section>
+      <div class="g2">
+        <section class="mod" aria-labelledby="thT">
+          <div class="lab"><span id="thT">Throughput</span><span class="sub">jobs finished · last hour</span></div>
+          <div class="readrow"><span class="big" id="thVal">–</span><span class="unit">jobs/h</span><span class="pill" id="thPill">–</span></div>
+          <div class="theory">Predicted <span class="th" id="thPred">–</span> <span class="th">jobs/h</span>: the arrival rates, at steady state</div>
+          <div class="kv k2" style="margin-top:12px">
+            <div><div class="k">Jobs waiting</div><div class="v" id="thWait">–</div></div>
+            <div><div class="k">Mean wait · last hour</div><div class="v" id="thAvg">–</div></div>
+            <div><div class="k">Jobs running</div><div class="v" id="thRun">–</div></div>
+            <div><div class="k">Jobs requeued</div><div class="v" id="thReq">–</div></div>
+            <div><div class="k">Finished</div><div class="v" id="thDone">–</div></div>
+            <div><div class="k">Submitted</div><div class="v" id="thSub">–</div></div>
+          </div>
+        </section>
+        <section class="mod" aria-labelledby="hrT">
+          <div class="lab"><span id="hrT">Instance-hours</span><span class="sub">since 00:00</span></div>
+          <div class="readrow"><span class="big" id="hrVal">–</span><span class="unit">instance-hours</span></div>
+          <div class="hbar" id="hBar"><i id="hbJobs" style="background:var(--green)"></i><i id="hbBoot" style="background:#56B4E9"></i><i id="hbIdle" style="background:#6f6d63"></i><i id="hbStr" style="background:var(--red)"></i></div>
+          <div class="kv k2" style="margin-top:10px">
+            <div><div class="k">Running jobs</div><div class="v" id="hrJobs">–</div></div>
+            <div><div class="k">Booting</div><div class="v" id="hrBoot">–</div></div>
+            <div><div class="k">Idle</div><div class="v" id="hrIdle">–</div></div>
+            <div><div class="k">Stranded</div><div class="v" id="hrStr">–</div></div>
+            <div><div class="k">On-demand fallback</div><div class="v" id="hrFb">–</div></div>
+            <div><div class="k">Spot reclaims</div><div class="v" id="hrRec">–</div></div>
+          </div>
+          <div class="swl"><span class="swl-t">Legend · Instance-hours</span><span><i class="h-jobs"></i>Running jobs</span><span><i class="h-boot"></i>Booting</span><span><i class="h-idle"></i>Idle or suspending</span><span><i class="h-stranded"></i>Stranded</span></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BAY 06 SCRIPTS AND LOGS ============ -->
+<section class="bay" id="bay-scripts" role="tabpanel" aria-labelledby="tab-scripts" hidden>
+  <div class="bay-head"><span class="bay-no">BAY 06</span><h2 class="bay-title">Scripts and logs</h2><span class="bay-sub">The controller scripts as a mimic diagram, and their logs</span></div>
+  <div class="bay-body">
+    <div class="notes">
+      <article class="pr">
+        <h3>Controller scripts</h3>
+        <p>A mimic diagram draws a computation as boxes joined by pipes. slurmctld gathers resume requests for one second and runs slurm_resume.sh with the node names, the script calls slurm_scaling.py once per name, and slurm_scaling.py calls EC2. Each new worker boots and runs the worker user data, whose last step sends <code>scontrol update</code> back to slurmctld. cron runs slurm_reaper.py, which reads and terminates EC2 instances and hands DOWN nodes back to slurmctld.</p>
+        <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-1-faking-a-data-center.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 1 · Controller and Worker Scripts</a><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · Script Locations and Permissions</a></span>
+      </article>
+      <article class="pr">
+        <h3>Logs</h3>
+        <p>The scaling and reaper log lines are the print statements of the Part 4 scripts, which append to <code>/var/log/slurm_scaling.log</code> and <code>/var/log/slurm_reaper.log</code> on the controller. The slurmctld lines are written for this page in a Slurm-like format and are not copied from Slurm.</p>
+        <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · Resume and Suspend Scripts, The Reaper</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · out(), ctld()</a></span>
+      </article>
+      <article class="pr">
+        <h3>The panels</h3>
+        <p class="on"><span class="tag">ON THE PANEL</span>Each box of the diagram holds a live count, and a pipe's dashes move while the pipe carries something. The log filter shows one file, or only the lines about the node picked in bay 01.</p>
+      </article>
+    </div>
+    <div class="specs">
+      <section class="mod" aria-labelledby="mimT">
+        <div class="lab"><span id="mimT">Controller scripts</span><span class="sub">mimic diagram · live counts</span></div>
+        <div class="mimic" id="mimic"></div>
+      </section>
+    </div>
+  </div>
+  <div class="specs wide">
+    <section class="mod" aria-labelledby="logT">
+      <div class="lab stack"><span id="logT">Controller logs</span><span class="sub">/var/log/slurm_scaling.log · /var/log/slurm_reaper.log · slurmctld log · newest at the bottom</span></div>
+      <div class="logbar"><div class="seg" id="logSeg" role="group" aria-label="Log filter"></div><span class="hint">Red: a failed call or a node set DOWN. Amber edge: a line about the picked node.</span></div>
+      <div class="well flat logw" id="logw" aria-live="off"></div>
+    </section>
+  </div>
+</section>
+
+<footer class="foot">
+  <span>Keys <kbd>1</kbd>–<kbd>6</kbd> bays · <kbd>Space</kbd> pause · <kbd>R</kbd> reset · <kbd>B</kbd> burst · <kbd>M</kbd> motion · <kbd>S</kbd> scanlines</span>
+  <span><a href="https://charlesreid1.github.io" target="_blank" rel="noopener">charlesreid1</a> · <a href="https://git.charlesreid1.com/charlesreid1/ghost-cluster" target="_blank" rel="noopener">ghost-cluster</a></span>
+</footer>
+
+</div>
+<script src="rng.js"></script>
+<script src="cluster.js"></script>
+<script src="sim.js"></script>
+<script src="predict.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
