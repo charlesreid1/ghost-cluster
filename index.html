@@ -113,13 +113,21 @@
         <div class="lab stack"><span id="lightsT">Node lights</span><span class="sub">192 nodes · 3 partitions · 5 node pools · the controller's view of each node</span></div>
         <div class="parts" id="parts"></div>
         <div class="swl"><span class="swl-t">Legend · Node lights</span>
-          <span><i class="l-off"></i>Offline: powered down</span>
-          <span><i class="l-init"></i>Initializing: resume to registration</span>
-          <span><i class="l-idle"></i>Idle</span>
-          <span><i class="l-run"></i>Running: allocated to a job</span>
-          <span><i class="l-err"></i>Error: DOWN</span>
-          <span><i class="l-term"></i>Terminating: suspend</span>
-          <span><i class="l-orphan"></i>Red ring: an instance still runs behind an offline node</span>
+          <div class="swl-c"><span class="swl-h">Up</span>
+            <span><i class="l-run"></i><span class="nm">Running</span><span class="ds">has a job</span></span>
+            <span><i class="l-idle"></i><span class="nm">Idle</span><span class="ds">no job</span></span>
+          </div>
+          <div class="swl-c"><span class="swl-h">Powering up or down</span>
+            <span><i class="l-init"></i><span class="nm">Initializing</span><span class="ds">booting</span></span>
+            <span><i class="l-term"></i><span class="nm">Terminating</span><span class="ds">shutting down</span></span>
+          </div>
+          <div class="swl-c"><span class="swl-h">Powered down</span>
+            <span><i class="l-off"></i><span class="nm">Offline</span><span class="ds">no instance</span></span>
+          </div>
+          <div class="swl-c"><span class="swl-h">Faults</span>
+            <span><i class="l-err"></i><span class="nm">Error</span><span class="ds">Slurm set it DOWN</span></span>
+            <span><i class="l-orphan"></i><span class="nm">Red ring</span><span class="ds">stranded instance</span></span>
+          </div>
         </div>
       </section>
       <section class="mod" aria-labelledby="fcT">
@@ -145,7 +153,16 @@
         <div class="steps" id="hSteps" aria-label="Boot steps of the newest instance"></div>
         <div class="insts-wrap tbl-wrap"><table class="reg insts"><thead><tr><th>Instance</th><th>Market</th><th class="num">Started</th><th class="num">Ended</th><th>End</th></tr></thead><tbody id="hInsts"></tbody></table></div>
         <div class="well flat hist" id="hLog"></div>
-        <div class="swl"><span class="swl-t">Legend · Boot steps</span><span><i style="background:var(--ink)"></i>Done</span><span><i style="background:#56B4E9"></i>In progress</span><span><i style="background:var(--red)"></i>Stalled</span><span><i style="background:#0c100f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)"></i>Not reached</span></div>
+        <div class="swl"><span class="swl-t">Legend · Boot steps</span>
+          <div class="swl-c"><span class="swl-h">Progress</span>
+            <span><i style="background:var(--ink)"></i><span class="nm">Done</span></span>
+            <span><i style="background:#56B4E9"></i><span class="nm">In progress</span></span>
+            <span><i style="background:#0c100f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)"></i><span class="nm">Not reached</span></span>
+          </div>
+          <div class="swl-c"><span class="swl-h">Faults</span>
+            <span><i style="background:var(--red)"></i><span class="nm">Stalled</span></span>
+          </div>
+        </div>
       </section>
     </div>
   </div>
@@ -252,7 +269,16 @@
         <div class="lab"><span id="rtT"><span class="tn">ResumeTimeout</span> against boot time</span><span class="sub">share of boots per bin · linear scale</span></div>
         <div class="form" id="form-rt"></div>
         <div class="well flat" style="margin-top:12px;position:relative"><canvas class="cv-mini" id="bootChart" aria-label="Boot times against ResumeTimeout"></canvas></div>
-        <div class="swl"><span class="swl-t">Legend · Boot time</span><span><i style="background:#6f6d63"></i>Gray: boots measured in this run</span><span><i class="ln" style="border-top-color:var(--cyan)"></i>Cyan: predicted spread</span><span><i class="ln" style="border-top-color:var(--amber)"></i>Amber: ResumeTimeout</span><span><i style="background:rgba(255,82,64,.25)"></i>Red zone: boots that miss</span></div>
+        <div class="swl"><span class="swl-t">Legend · Boot time</span>
+          <div class="swl-c"><span class="swl-h">Boots</span>
+            <span><i style="background:#6f6d63"></i><span class="nm">Measured boots</span><span class="ds">gray bars, this run</span></span>
+            <span><i class="ln" style="border-top-color:var(--cyan)"></i><span class="nm">Predicted spread</span><span class="ds">cyan line</span></span>
+          </div>
+          <div class="swl-c"><span class="swl-h">Deadline</span>
+            <span><i class="ln" style="border-top-color:var(--amber)"></i><span class="nm">ResumeTimeout</span><span class="ds">amber line</span></span>
+            <span><i style="background:rgba(255,82,64,.25)"></i><span class="nm">Red zone</span><span class="ds">boots that miss</span></span>
+          </div>
+        </div>
         <div class="readrow" style="margin-top:14px"><span class="big" id="rtVal">–</span><span class="unit">% of resumes end DOWN, measured</span><span class="pill" id="rtPill">–</span></div>
         <div class="theory">Predicted <span class="th" id="rtPred">–</span>: <span class="th" id="rtSlow">–</span> slow boots, <span class="th" id="rtHang">–</span> hung, <span class="th" id="rtFail">–</span> failed scripts</div>
       </section>
@@ -260,7 +286,13 @@
         <div class="lab"><span id="pdT">Power down</span><span class="sub">one node after its last job ends</span></div>
         <div class="form" id="form-down"></div>
         <div class="well flat" style="margin-top:12px;padding:8px 10px"><div id="pdLine"></div></div>
-        <div class="swl"><span class="swl-t">Legend · Power down</span><span><i class="l-idle"></i>Idle, instance running</span><span><i class="l-term"></i>Terminating: slurm_suspend.sh, then SuspendTimeout</span><span><i class="l-off"></i>Offline, free to resume</span></div>
+        <div class="swl"><span class="swl-t">Legend · Power down</span>
+          <div class="swl-c"><span class="swl-h">In order after the last job</span>
+            <span><i class="l-idle"></i><span class="nm">Idle</span><span class="ds">instance still running</span></span>
+            <span><i class="l-term"></i><span class="nm">Terminating</span><span class="ds">slurm_suspend.sh, then SuspendTimeout</span></span>
+            <span><i class="l-off"></i><span class="nm">Offline</span><span class="ds">free to resume</span></span>
+          </div>
+        </div>
         <div class="kv k3" style="margin-top:12px">
           <div><div class="k">Suspends · measured</div><div class="v" id="pdN">–</div></div>
           <div><div class="k">Idle instance-hours</div><div class="v" id="pdIdle">–</div></div>
@@ -356,7 +388,22 @@
       <section class="mod" aria-labelledby="chT">
         <div class="lab"><span id="chT">Node states over time</span><span class="sub">nodes · linear scale</span></div>
         <div class="well flat" style="position:relative"><canvas class="cv-chart" id="chart" aria-label="Stacked counts of nodes in each light state over time"></canvas><div class="ctip" id="ctip" hidden></div></div>
-        <div class="swl"><span class="swl-t">Legend · Node states</span><span><i class="l-run"></i>Running</span><span><i class="l-idle"></i>Idle</span><span><i class="l-init"></i>Initializing</span><span><i class="l-term"></i>Terminating</span><span><i class="l-err"></i>Error</span><span><i class="l-off"></i>Offline: the space above</span></div>
+        <div class="swl"><span class="swl-t">Legend · Node states</span>
+          <div class="swl-c"><span class="swl-h">Up</span>
+            <span><i class="l-run"></i><span class="nm">Running</span></span>
+            <span><i class="l-idle"></i><span class="nm">Idle</span></span>
+          </div>
+          <div class="swl-c"><span class="swl-h">Powering up or down</span>
+            <span><i class="l-init"></i><span class="nm">Initializing</span></span>
+            <span><i class="l-term"></i><span class="nm">Terminating</span></span>
+          </div>
+          <div class="swl-c"><span class="swl-h">Powered down</span>
+            <span><i class="l-off"></i><span class="nm">Offline</span><span class="ds">empty space above the stack</span></span>
+          </div>
+          <div class="swl-c"><span class="swl-h">Faults</span>
+            <span><i class="l-err"></i><span class="nm">Error</span></span>
+          </div>
+        </div>
       </section>
       <div class="g2">
         <section class="mod" aria-labelledby="thT">
@@ -384,7 +431,16 @@
             <div><div class="k">On-demand fallback</div><div class="v" id="hrFb">–</div></div>
             <div><div class="k">Spot reclaims</div><div class="v" id="hrRec">–</div></div>
           </div>
-          <div class="swl"><span class="swl-t">Legend · Instance-hours</span><span><i class="h-jobs"></i>Running jobs</span><span><i class="h-boot"></i>Booting</span><span><i class="h-idle"></i>Idle or suspending</span><span><i class="h-stranded"></i>Stranded</span></div>
+          <div class="swl"><span class="swl-t">Legend · Instance-hours</span>
+            <div class="swl-c"><span class="swl-h">Work</span>
+              <span><i class="h-jobs"></i><span class="nm">Running jobs</span></span>
+            </div>
+            <div class="swl-c"><span class="swl-h">Overhead</span>
+              <span><i class="h-boot"></i><span class="nm">Booting</span></span>
+              <span><i class="h-idle"></i><span class="nm">Idle or suspending</span></span>
+              <span><i class="h-stranded"></i><span class="nm">Stranded</span></span>
+            </div>
+          </div>
         </section>
       </div>
     </div>
