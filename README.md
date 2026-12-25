@@ -1,0 +1,58 @@
+# Ghost Cluster
+
+Ghost Cluster is a browser page that simulates the Slurm cluster from the five-part Slurm on AWS series on charlesreid1.github.io: a Slurm controller with power saving, the four controller scripts of Part 4, and an EC2 that is slow and sometimes fails. A viewer can watch delays and failures turn into idle queues, down nodes and wasted instance-hours.
+
+The page has six bays, one per number key:
+
+1. **Cluster:** the run. Preset, clock and seed, 192 node lights in the Part 5 layout, fault counts, and one node's history.
+2. **EC2:** boot time and boot hangs, API throttling, spot capacity failures and spot reclaims.
+3. **Slurm:** ResumeTimeout against the boot times, SuspendTime and SuspendTimeout, and the reaper's schedule.
+4. **Workload:** arrival rates, the burst button, the offered load on each partition, and the job shapes.
+5. **Readouts:** throughput, node states over time, and instance-hours.
+6. **Scripts and logs:** a mimic diagram of the controller scripts and the three logs.
+
+Each setting in bays 02 to 04 shows a prediction computed from the settings alone beside the value measured in the run.
+
+## Opening the page
+
+Open `index.html` in a browser, or serve the folder:
+
+```
+python3 -m http.server --bind 127.0.0.1 8000
+```
+
+and open http://127.0.0.1:8000/. Nothing needs installing or building, and the page makes no network request: the fonts are embedded in `fonts.css`.
+
+- **`1` to `6`:** the bays. The five presets (calm day, spot capacity crunch, slow boots with a short ResumeTimeout, flaky user data, and a job burst after a quiet night) are buttons in bay 01.
+- **`Space`:** pause or resume the clock.
+- **`R`:** reset the run to 00:00 with the seed and the knobs as set.
+- **`B`:** submit a burst of 120 batch jobs.
+- **`M`, `S`:** reduced motion, scanlines.
+
+The address holds the bay, the preset, the seed, the speed and every setting that differs from the preset, so a link such as `index.html#bay=slurm&preset=burst&seed=QUIET-NIGHT-0700&speed=600` reopens the same run.
+
+## Tests
+
+```
+node test/test.js
+```
+
+The tests run in Node 14 or later with no packages, and check determinism (a preset and a seed give the same event log twice), the node state machine, the spot fallback and retries of slurm_scaling.py, and each reaper rule of Part 4.
+
+## Files
+
+- **`index.html`:** the page: nameplate, the six bays, and the notes beside each bay's panels.
+- **`sim.js`:** the discrete-event simulation. slurmctld's node states and power saving, the scheduler, slurm_resume.sh, slurm_suspend.sh, slurm_scaling.py and slurm_reaper.py as processes that wait on simulated EC2 calls, and EC2 with boots, throttling, spot capacity failures and spot reclaims.
+- **`cluster.js`:** the Part 5 node pools and partitions, the workload, the boot steps, the knobs and the five presets.
+- **`predict.js`:** predictions from the settings alone: boot time spread, throttled calls, the share of resumes that end DOWN, spot interruptions, the reaper's wait, and the offered load.
+- **`rng.js`:** named seeds, an FNV-1a hash of the name into a mulberry32 generator.
+- **`app.js`:** the six bays around one simulation.
+- **`style.css`, `fonts.css`, `LICENSE-FONTS.txt`:** the look of the control-panel-aesthetics style board, with Michroma, Chakra Petch and Share Tech Mono embedded under the SIL Open Font License 1.1.
+- **`test/test.js`:** the Node tests.
+- **`LICENSE`:** the MIT license for the code. The fonts keep their own license in `LICENSE-FONTS.txt`.
+
+## Sources
+
+- **The cluster, the scripts and their log lines:** Parts 1 to 5 of Slurm on AWS, read from the Pelican sources in the charlesreid1.github.io repository. The scaling and reaper log lines follow the print statements of the Part 4 scripts.
+- **The look:** `guide-retro-casette-futurism.md` and `index.html` of the control-panel-aesthetics repository.
+- **Written for this page:** the slurmctld log lines, which use a Slurm-like format and are not copied from Slurm; the botocore error lines, written from memory of botocore's message format; and the backoff of a throttled call, a model of boto3's standard retry mode.
