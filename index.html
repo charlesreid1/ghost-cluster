@@ -77,7 +77,7 @@
             <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-3-controllers-and-workers.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 3 · Worker User Data</a><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · Resume and Suspend Scripts, The Reaper</a></span>
           </div>
           <div data-p="burst">
-            <p>About one job an hour arrives overnight, and at 07:00 a user submits 160 four-CPU batch jobs. slurmctld runs slurm_resume.sh once with the names of 88 powered-down nodes, and the script calls slurm_scaling.py for the names one after another. Half of the EC2 API attempts are throttled, so each call waits out boto3's backoffs.</p>
+            <p>About one job an hour arrives overnight, and at 07:00 a user submits 160 four-CPU batch jobs. The run opens at 06:55 with the night already simulated. slurmctld runs slurm_resume.sh once with the names of 88 powered-down nodes, and the script calls slurm_scaling.py for the names one after another. Half of the EC2 API attempts are throttled, so each call waits out boto3's backoffs.</p>
             <p>ResumeTimeout counts from the resume request, so the names near the end of the hostlist spend part of their 15 minutes waiting for slurm_scaling.py to reach them, and some of the late boots miss the deadline. Bay 02 predicts the time per name.</p>
             <span class="src"><a class="ref" href="https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html" target="_blank" rel="noopener"><span class="tag">POST</span>Part 4 · Resume and Suspend Scripts, The Scaling Script</a><a class="ref" href="https://git.charlesreid1.com/charlesreid1/ghost-cluster/src/branch/main/sim.js" target="_blank" rel="noopener"><span class="tag">JS</span>sim.js · queueScript(), resumeSh(), api()</a></span>
           </div>
@@ -94,7 +94,7 @@
       </article>
       <article class="pr">
         <h3>The panels</h3>
-        <p class="on"><span class="tag">ON THE PANEL</span>A preset button sets every setting in bays 02 to 04 and starts the run at 00:00 with the preset's seed, and a preset with one seed replays the same run every time. Reset starts over with the settings as they stand. Click a light, or press the arrow keys on a focused light, to follow one node in the Node history panel and in the logs of bay 06. The address holds the bay, the preset, the seed, the speed and every setting that differs from the preset.</p>
+        <p class="on"><span class="tag">ON THE PANEL</span>A preset button sets every setting in bays 02 to 04 and starts the run at 00:00 with the preset's seed (the job burst preset opens at 06:55, five minutes before the burst), and a preset with one seed replays the same run every time. Reset starts over with the settings as they stand. Click a light, or press the arrow keys on a focused light, to follow one node in the Node history panel and in the logs of bay 06. The address holds the bay, the preset, the seed, the speed and every setting that differs from the preset.</p>
       </article>
     </div>
     <div class="specs">

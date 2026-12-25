@@ -80,6 +80,8 @@
   /* ---------------- run ---------------- */
   function reset() {
     sim = new G.Sim({ preset: S.preset, seed: S.seed, cfg: S.overrides });
+    // a preset whose event comes late opens just before the event, with the hours before it already run
+    if (presetOf(S.preset).startAt) sim.runUntil(presetOf(S.preset).startAt);
     DIRTY.all = true; S.countAt = 0;
     syncControls();
     rebuildLog();

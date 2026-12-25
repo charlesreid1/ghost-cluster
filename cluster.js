@@ -87,7 +87,8 @@
     { key: "slowboot", name: "Slow boots, short ResumeTimeout", seed: "SLOW-BOOT-0900", cfg: { bootMin: 7, resumeTimeout: 480 } },
     { key: "flaky", name: "Flaky user data", seed: "FLAKY-BOOT-2187", cfg: { hangPct: 20 } },
     { key: "burst", name: "Job burst after a quiet night", seed: "QUIET-NIGHT-0700",
-      cfg: { rateBatch: 1, rateHighmem: 0.2, rateOndemand: 0.1, apiPct: 50 }, actions: [{ at: 7 * 3600, burst: 160 }] },
+      cfg: { rateBatch: 1, rateHighmem: 0.2, rateOndemand: 0.1, apiPct: 50 }, actions: [{ at: 7 * 3600, burst: 160 }],
+      startAt: 6 * 3600 + 55 * 60 },
   ];
 
   function presetCfg(key) {

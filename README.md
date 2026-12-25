@@ -25,7 +25,7 @@ and open http://127.0.0.1:8000/. Nothing needs installing or building, and the p
 
 - **`1` to `6`:** the bays. The five presets (calm day, spot capacity crunch, slow boots with a short ResumeTimeout, flaky user data, and a job burst after a quiet night) are buttons in bay 01.
 - **`Space`:** pause or resume the clock.
-- **`R`:** reset the run to 00:00 with the seed and the knobs as set.
+- **`R`:** reset the run to 00:00 with the seed and the knobs as set. The job burst preset opens at 06:55, five minutes before the 07:00 burst.
 - **`B`:** submit a burst of 120 batch jobs.
 - **`M`, `S`:** reduced motion, scanlines.
 
