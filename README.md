@@ -1,6 +1,11 @@
 # Ghost Cluster (Slurm on AWS Simulator)
 
-Ghost Cluster is a web app that simulates the Slurm cluster from the five-part [Slurm on AWS series](https://charlesreid1.github.io/slurm-on-aws-part-1-faking-a-data-center.html) on charlesreid1.github.io: a Slurm controller with power saving, the four controller scripts of [Part 4](https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html), and an EC2 that is slow and sometimes fails. A viewer can watch delays and failures turn into idle queues, down nodes and wasted instance-hours.
+Ghost Cluster is a web app that simulates running a slurm cluster on AWS. 
+
+Illustrates the various aspects of the five-part [Slurm on AWS series](https://charlesreid1.github.io/slurm-on-aws-part-1-faking-a-data-center.html) on charlesreid1.github.io: 
+a Slurm controller with power saving, the four controller scripts of [Part 4](https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html), and an EC2 that is slow and sometimes fails. 
+
+A viewer can watch delays and failures turn into idle queues, down nodes and wasted instance-hours.
 
 The page has six bays, one per number key:
 
