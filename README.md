@@ -1,10 +1,10 @@
 # Ghost Cluster (Slurm on AWS Simulator)
 
-Ghost Cluster is a web app that simulates the Slurm cluster from the five-part Slurm on AWS series on charlesreid1.github.io: a Slurm controller with power saving, the four controller scripts of Part 4, and an EC2 that is slow and sometimes fails. A viewer can watch delays and failures turn into idle queues, down nodes and wasted instance-hours.
+Ghost Cluster is a web app that simulates the Slurm cluster from the five-part [Slurm on AWS series](https://charlesreid1.github.io/slurm-on-aws-part-1-faking-a-data-center.html) on charlesreid1.github.io: a Slurm controller with power saving, the four controller scripts of [Part 4](https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html), and an EC2 that is slow and sometimes fails. A viewer can watch delays and failures turn into idle queues, down nodes and wasted instance-hours.
 
 The page has six bays, one per number key:
 
-1. **Cluster:** the run. Preset, clock and seed, 192 node lights in the Part 5 layout, fault counts, and one node's history.
+1. **Cluster:** the run. Preset, clock and seed, 192 node lights in the [Part 5](https://charlesreid1.github.io/slurm-on-aws-part-5-partitions-instance-types-and-node-pools.html) layout, fault counts, and one node's history.
 2. **EC2:** boot time and boot hangs, API throttling, spot capacity failures and spot reclaims.
 3. **Slurm:** ResumeTimeout against the boot times, SuspendTime and SuspendTimeout, and the reaper's schedule.
 4. **Workload:** arrival rates, the burst button, the offered load on each partition, and the job shapes.
@@ -53,6 +53,11 @@ The tests run in Node 14 or later with no packages, and check determinism (a pre
 
 ## Sources
 
-- **The cluster, the scripts and their log lines:** Parts 1 to 5 of Slurm on AWS, read from the Pelican sources in the charlesreid1.github.io repository. The scaling and reaper log lines follow the print statements of the Part 4 scripts.
+- **The cluster, the scripts and their log lines:** Parts 1 to 5 of Slurm on AWS, read from the Pelican sources in the charlesreid1.github.io repository. The scaling and reaper log lines follow the print statements of the Part 4 scripts. The five posts:
+  - [Part 1: Faking a Data Center](https://charlesreid1.github.io/slurm-on-aws-part-1-faking-a-data-center.html)
+  - [Part 2: Storage](https://charlesreid1.github.io/slurm-on-aws-part-2-storage.html)
+  - [Part 3: Controllers and Workers](https://charlesreid1.github.io/slurm-on-aws-part-3-controllers-and-workers.html)
+  - [Part 4: The Scaling Scripts](https://charlesreid1.github.io/slurm-on-aws-part-4-the-scaling-scripts.html)
+  - [Part 5: Partitions, Instance Types, and Node Pools](https://charlesreid1.github.io/slurm-on-aws-part-5-partitions-instance-types-and-node-pools.html)
 - **The look:** `guide-retro-casette-futurism.md` and `index.html` of the control-panel-aesthetics repository.
 - **Written for this page:** the slurmctld log lines, which use a Slurm-like format and are not copied from Slurm; the botocore error lines, written from memory of botocore's message format; and the backoff of a throttled call, a model of boto3's standard retry mode.
