@@ -51,6 +51,7 @@ kbd{font:10.5px/1.4 var(--mono);color:var(--ink);border:1px solid var(--hair-2);
 .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:stretch}
 .plate{
   position:relative;border-radius:4px;padding:18px 54px 15px 40px;
+  display:flex;flex-direction:column;justify-content:center;
   background:linear-gradient(180deg,#d6ceb3 0%,var(--plate) 45%,var(--plate-2) 100%);
   color:var(--plate-ink);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.18),0 10px 30px rgba(0,0,0,.55),0 0 0 1px #000;
@@ -62,15 +63,15 @@ kbd{font:10.5px/1.4 var(--mono);color:var(--ink);border:1px solid var(--hair-2);
 .screw.tl{top:8px;left:10px}.screw.tr{top:8px;right:10px;--rot:-20deg}
 .screw.bl{bottom:8px;left:10px;--rot:80deg}.screw.br{bottom:8px;right:10px;--rot:10deg}
 .plate>.led{position:absolute;right:28px;top:50%;margin-top:-5px}
-.titleblock{display:grid;grid-template-columns:repeat(2,auto);border:1px solid var(--hair-2);background:var(--enamel);border-radius:3px;font-family:var(--mono);align-content:stretch}
+.titleblock{display:grid;grid-template-columns:repeat(3,auto);border:1px solid var(--hair-2);background:var(--enamel);border-radius:3px;font-family:var(--mono);align-content:stretch}
 .titleblock div{padding:7px 12px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:112px}
-.titleblock div:nth-child(2n){border-right:0}
-.titleblock div:nth-last-child(-n+2){border-bottom:0}
+.titleblock div:nth-child(3n){border-right:0}
+.titleblock div:nth-last-child(-n+3){border-bottom:0}
 .titleblock span{font-size:10.5px;letter-spacing:.18em;color:var(--dim)}
 .titleblock b{font-weight:400;font-size:13px;color:var(--ink);letter-spacing:.06em}
 .titleblock b span{font-size:inherit;color:inherit;letter-spacing:inherit}
-@media (max-width:760px){.head{grid-template-columns:1fr}.titleblock{grid-template-columns:repeat(4,minmax(0,1fr))}.titleblock div{min-width:0;border-bottom:0}.titleblock div:nth-child(2n){border-right:1px solid var(--hair)}.titleblock div:last-child{border-right:0}}
-@media (max-width:460px){.titleblock{grid-template-columns:repeat(2,minmax(0,1fr))}.titleblock div:nth-child(-n+2){border-bottom:1px solid var(--hair)}.titleblock div:nth-child(2n){border-right:0}}
+@media (max-width:760px){.head{grid-template-columns:1fr}.titleblock{grid-template-columns:repeat(3,minmax(0,1fr))}.titleblock div{min-width:0}}
+@media (max-width:460px){.titleblock{grid-template-columns:repeat(2,minmax(0,1fr))}.titleblock div:nth-child(n){border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}.titleblock div:nth-child(2n){border-right:0}.titleblock div:nth-last-child(-n+2){border-bottom:0}}
 .brief{margin:0;color:var(--dim);max-width:80ch;font-size:15px}
 /* a page with several subjects stacks one paragraph per subject in one cell, so the block keeps the tallest height */
 .briefs{display:grid}
