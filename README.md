@@ -7,6 +7,10 @@ a Slurm controller with power saving, the four controller scripts of [Part 4](ht
 
 A viewer can watch delays and failures turn into idle queues, down nodes and wasted instance-hours.
 
+The live page is at https://charlesreid1.github.io/ghost-cluster/, and the blog post [Ghost Cluster: A Slurm-on-AWS Simulator](https://charlesreid1.github.io/ghost-cluster-a-slurm-on-aws-simulator.html) walks through the five presets.
+
+[![The Run and Node Lights panels at 12:30 on the calm day, with 27 of the 192 nodes running jobs and the rest powered down.](images/ghost-cluster-calm-day.png)](https://charlesreid1.github.io/ghost-cluster/#bay=cluster&preset=calm&seed=CALM-DAY-1104&speed=600)
+
 The page has six bays, one per number key:
 
 1. **Cluster:** the run. Preset, clock and seed, 192 node lights in the [Part 5](https://charlesreid1.github.io/slurm-on-aws-part-5-partitions-instance-types-and-node-pools.html) layout, fault counts, and one node's history.
@@ -17,6 +21,18 @@ The page has six bays, one per number key:
 6. **Scripts and logs:** a mimic diagram of the controller scripts and the three logs.
 
 Each setting in bays 02 to 04 shows a prediction computed from the settings alone beside the value measured in the run.
+
+The Slurm bay on the slow boots preset, with boot times drawn against a 480-second ResumeTimeout and 19.2 percent of resumes ending DOWN:
+
+![Boot times against a 480-second ResumeTimeout on the slow boots day, with 19.2 percent of resumes ending DOWN.](images/ghost-cluster-slow-boots.png)
+
+The Readouts bay at the end of the calm day, with node states over time, throughput, and 481.2 instance-hours split by use:
+
+![The Readouts bay at the end of the calm day: node states over time, throughput, and 481.2 instance-hours split by use.](images/ghost-cluster-calm-day-readouts.png)
+
+The controller scripts mimic diagram at 07:05 on the job burst preset, with 58 node names waiting for slurm_scaling.py:
+
+![The controller scripts mimic diagram at 07:05 on the job burst day, with 58 node names waiting for slurm_scaling.py.](images/ghost-cluster-job-burst-scripts.png)
 
 ## Opening the page
 
