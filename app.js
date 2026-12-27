@@ -484,7 +484,7 @@
   }
 
   /* ---------------- small charts ---------------- */
-  // A chart frame: gridlines at the labeled values, axis labels in ink, the two axes.
+  // A chart frame: gridlines at the labeled values, axis labels in white, the two axes.
   function chartFrame(cv, xt, yt, xMax, yMax) {
     const { w, h, d } = fit(cv), g = cv.getContext("2d");
     g.clearRect(0, 0, w, h);

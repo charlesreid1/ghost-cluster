@@ -193,7 +193,7 @@
       </article>
       <article class="pr">
         <h3>The panels</h3>
-        <p class="on"><span class="tag">ON THE PANEL</span>Each panel sets one part of EC2's behavior. Cyan values are predictions from the settings alone, ink values are measured in the run of bay 01, and a pill reports whether the prediction and the measurement agree. A change takes effect in the running simulation at once, and Reset in bay 01 replays the run from 00:00 with the new settings.</p>
+        <p class="on"><span class="tag">ON THE PANEL</span>Each panel sets one part of EC2's behavior. Cyan values are predictions from the settings alone, white values are measured in the run of bay 01, and a pill reports whether the prediction and the measurement agree. A change takes effect in the running simulation at once, and Reset in bay 01 replays the run from 00:00 with the new settings.</p>
       </article>
     </div>
     <div class="specs">
@@ -213,7 +213,7 @@
         <div class="lab"><span id="apiT">Throttled API calls</span><span class="sub">seconds per name in slurm_resume.sh · linear scale</span></div>
         <div class="form" id="form-api"></div>
         <div class="well flat" style="margin-top:12px"><canvas class="cv-mini" id="apiChart" aria-label="Predicted seconds per name against the throttle rate"></canvas></div>
-        <div class="reclist"><div><i style="background:var(--cyan)"></i><span><b>Cyan</b> <span class="s">· predicted seconds per name at each throttle rate</span></span></div><div><i style="background:var(--amber)"></i><span><b>Amber</b> <span class="s">· the throttle rate set</span></span></div><div><i style="background:var(--ink)"></i><span><b>Ink dot</b> <span class="s">· measured mean in this run, once five names have run</span></span></div></div>
+        <div class="reclist"><div><i style="background:var(--cyan)"></i><span><b>Cyan</b> <span class="s">· predicted seconds per name at each throttle rate</span></span></div><div><i style="background:var(--amber)"></i><span><b>Amber</b> <span class="s">· the throttle rate set</span></span></div><div><i style="background:var(--ink)"></i><span><b>White dot</b> <span class="s">· measured mean in this run, once five names have run</span></span></div></div>
         <div class="kv k2" style="margin-top:12px">
           <div><div class="k">One call fails · predicted</div><div class="v th" id="apFail">–</div></div>
           <div><div class="k">One name fails · predicted</div><div class="v th" id="apNode">–</div></div>
